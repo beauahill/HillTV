@@ -14,6 +14,18 @@ final class PlaybackSettingsTests: XCTestCase {
         XCTAssertFalse(settings.preservesLiveOffset)
         XCTAssertNil(settings.liveOffsetTarget(recommended: 30))
         XCTAssertEqual(settings.liveBufferSeconds(offsetTarget: nil), 4)
+        XCTAssertEqual(settings.onDemandPlayer, .appleWhenPossible)
+    }
+
+    func testOnDemandPlayer() throws {
+        var settings = PlaybackSettings()
+        settings.onDemandPlayer = .ksPlayer
+        let data = try JSONEncoder().encode(settings)
+        XCTAssertEqual(try JSONDecoder().decode(PlaybackSettings.self, from: data).onDemandPlayer, .ksPlayer)
+        // Settings saved before it existed, and values this version doesn't know, keep the old behavior.
+        XCTAssertEqual(try decode(#"{"liveBuffer":"tenSeconds"}"#).onDemandPlayer, .appleWhenPossible)
+        XCTAssertEqual(try decode(#"{"onDemandPlayer":"vlc"}"#).onDemandPlayer, .appleWhenPossible)
+        XCTAssertEqual(try decode(#"{"onDemandPlayer":"vlc","liveDelay":"closest"}"#).liveDelay, .closest)
     }
 
     func testBufferSecondsAreInAscendingOrder() {

@@ -95,10 +95,10 @@ enum PlayerEngineKind: String, CaseIterable, Identifiable {
         switch self {
         case .avPlayer:
             return KSPlayerSupport.isLinked
-                ? "Live channels play in Apple's player as HLS (.m3u8), which runs further behind the broadcast. Movies and episodes use it too, except files it can't open, such as mkv. Those play in KSPlayer."
+                ? "Live channels play in Apple's player as HLS (.m3u8), which runs further behind the broadcast. Movies and episodes use it too, except files it can't open, such as mkv, which play in KSPlayer. Movies and episodes have their own choice below."
                 : "Apple's player for everything. Live channels are requested as HLS (.m3u8), which runs further behind the broadcast. It can't open some movie files, such as mkv."
         case .ksPlayer:
-            return "Live channels play the raw stream (MPEG-TS) through KSPlayer, for less delay behind the broadcast. Its on-screen controls look different. Movies and episodes still use the Apple player when it can open the file. Other files, such as mkv, play in KSPlayer whichever is picked here."
+            return "Live channels play the raw stream (MPEG-TS) through KSPlayer, for less delay behind the broadcast. Its on-screen controls look different. Movies and episodes still use the Apple player when it can open the file. Other files, such as mkv, play in KSPlayer whichever is picked here. Movies and episodes have their own choice below."
         }
     }
 
@@ -139,6 +139,7 @@ struct PlayerView: View {
     private var usesKSPlayer: Bool {
         guard KSPlayerSupport.isLinked else { return false }
         if item.isLive { return engine == .ksPlayer }
+        if settings.onDemandPlayer == .ksPlayer { return true }
         return fellBack || !MediaContainer.applePlayerCanOpen(item.url)
     }
 

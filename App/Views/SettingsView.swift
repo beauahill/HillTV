@@ -61,6 +61,31 @@ struct SettingsView: View {
                     InfoRow(label: "Live format", value: app.liveFormat == .hls ? "HLS (.m3u8)" : "MPEG-TS (.ts)")
                 }
 
+                if KSPlayerSupport.isLinked {
+                    SettingsCard(title: "Movies and episodes") {
+                        ForEach(PlaybackSettings.OnDemandPlayer.allCases) { choice in
+                            Button {
+                                app.playback.onDemandPlayer = choice
+                            } label: {
+                                HStack {
+                                    Text(choice == .ksPlayer ? "Always KSPlayer" : "Apple player when it can")
+                                    Spacer()
+                                    if app.playback.onDemandPlayer == choice {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                            .buttonStyle(TVRowButtonStyle(isSelected: app.playback.onDemandPlayer == choice, font: .tvMeta))
+                        }
+                        Text(app.playback.onDemandPlayer == .ksPlayer
+                             ? "Every movie and episode plays in KSPlayer, which reads the file over one connection from start to finish. Try this if the picture freezes while the sound carries on. Resume and Continue watching work the same; the on-screen controls look different."
+                             : "Movies and episodes in mp4 play in Apple's player, with its own controls. Other files, such as mkv, play in KSPlayer.")
+                            .font(.tvSmall)
+                            .foregroundStyle(Theme.muted)
+                            .padding(.horizontal, 24)
+                    }
+                }
+
                 SettingsCard(title: "Live buffer") {
                     ForEach(PlaybackSettings.LiveBuffer.allCases) { buffer in
                         Button {

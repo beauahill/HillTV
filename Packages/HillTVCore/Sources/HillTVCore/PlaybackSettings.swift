@@ -41,13 +41,27 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
         public var id: String { rawValue }
     }
 
+    /// Which player opens movies and episodes, in a build with KSPlayer.
+    public enum OnDemandPlayer: String, Codable, CaseIterable, Identifiable, Sendable {
+        /// Apple's player for every file it can open (mp4); KSPlayer for the
+        /// rest (mkv, avi). The behavior before this setting existed.
+        case appleWhenPossible
+        /// KSPlayer for every movie and episode. It reads a file over one
+        /// connection, front to back, which may suit a provider that allows
+        /// one connection at a time.
+        case ksPlayer
+
+        public var id: String { rawValue }
+    }
+
     public var liveBuffer: LiveBuffer = .standard
     public var liveDelay: LiveDelay = .standard
+    public var onDemandPlayer: OnDemandPlayer = .appleWhenPossible
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case liveBuffer, liveDelay
+        case liveBuffer, liveDelay, onDemandPlayer
     }
 
     /// A missing key or a value this version doesn't know falls back to the
@@ -57,6 +71,7 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         liveBuffer = (try? c.decode(String.self, forKey: .liveBuffer)).flatMap(LiveBuffer.init(rawValue:)) ?? .standard
         liveDelay = (try? c.decode(String.self, forKey: .liveDelay)).flatMap(LiveDelay.init(rawValue:)) ?? .standard
+        onDemandPlayer = (try? c.decode(String.self, forKey: .onDemandPlayer)).flatMap(OnDemandPlayer.init(rawValue:)) ?? .appleWhenPossible
     }
 
     /// Whether the player should return to its distance from live after a stall.
