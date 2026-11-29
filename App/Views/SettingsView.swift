@@ -78,7 +78,7 @@ struct SettingsView: View {
                             .buttonStyle(TVRowButtonStyle(isSelected: app.playback.onDemandPlayer == choice, font: .tvMeta))
                         }
                         Text(app.playback.onDemandPlayer == .ksPlayer
-                             ? "Every movie and episode plays in KSPlayer, which reads the file over one connection from start to finish. Try this if the picture freezes while the sound carries on. Resume and Continue watching work the same; the on-screen controls look different."
+                             ? "Every movie and episode plays in KSPlayer. Try this if the picture freezes while the sound carries on in Apple's player. Resume and Continue watching work the same; the on-screen controls look different."
                              : "Movies and episodes in mp4 play in Apple's player, with its own controls. Other files, such as mkv, play in KSPlayer.")
                             .font(.tvSmall)
                             .foregroundStyle(Theme.muted)

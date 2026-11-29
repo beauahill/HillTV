@@ -46,9 +46,8 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
         /// Apple's player for every file it can open (mp4); KSPlayer for the
         /// rest (mkv, avi). The behavior before this setting existed.
         case appleWhenPossible
-        /// KSPlayer for every movie and episode. It reads a file over one
-        /// connection, front to back, which may suit a provider that allows
-        /// one connection at a time.
+        /// KSPlayer for every movie and episode, for when Apple's player
+        /// freezes the picture while the sound carries on.
         case ksPlayer
 
         public var id: String { rawValue }
