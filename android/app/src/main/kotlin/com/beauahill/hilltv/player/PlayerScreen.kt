@@ -4,6 +4,7 @@ package com.beauahill.hilltv.player
 
 import android.content.Context
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -352,13 +353,37 @@ fun PlayerScreen(item: PlayableItem, onClose: () -> Unit) {
                         setShowFastForwardButton(false)
                     }
                     setControllerVisibilityListener(
-                        PlayerView.ControllerVisibilityListener { visibility -> controlsVisible = visibility == android.view.View.VISIBLE }
+                        PlayerView.ControllerVisibilityListener { visibility ->
+                            controlsVisible = visibility == android.view.View.VISIBLE
+                            // The control that had focus goes with the controls when they hide,
+                            // on their own after a few seconds or by Back. Nothing would hold
+                            // focus then, and the remote's keys would go nowhere: the controls
+                            // could never be called up again (reported on a Fire TV). The view
+                            // takes focus back, so the next key shows them.
+                            if (!controlsVisible) post { reclaimFocus(this) }
+                        }
                     )
                     keepScreenOn = true
                     isFocusable = true
                     isFocusableInTouchMode = true
                     // The remote drives the player's own controls, so the view needs real focus.
                     post { requestFocus() }
+                    // Any other way focus could be lost while the player is up (a settings
+                    // panel closing, say) is caught here too. Added and removed with the
+                    // window: once the view has left it, its observer is a new, empty one,
+                    // and removing from that would leave this listener on the activity.
+                    val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus ->
+                        if (newFocus == null) post { reclaimFocus(this) }
+                    }
+                    addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
+                        override fun onViewAttachedToWindow(v: android.view.View) {
+                            v.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
+                        }
+
+                        override fun onViewDetachedFromWindow(v: android.view.View) {
+                            v.viewTreeObserver.removeOnGlobalFocusChangeListener(focusListener)
+                        }
+                    })
                     playerView = this
                 }
             },
@@ -381,6 +406,11 @@ fun PlayerScreen(item: PlayableItem, onClose: () -> Unit) {
             }
         }
     }
+}
+
+/** Gives the player view focus again when nothing in the window has it. */
+private fun reclaimFocus(view: PlayerView) {
+    if (view.isAttachedToWindow && view.rootView.findFocus() == null) view.requestFocus()
 }
 
 @Composable
